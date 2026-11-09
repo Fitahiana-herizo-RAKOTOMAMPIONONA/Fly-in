@@ -1,7 +1,9 @@
-from fly_in.models.drone import Drone
+from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
+if TYPE_CHECKING:
+    from .drone import Drone
 
 
 class ZoneType(Enum):
