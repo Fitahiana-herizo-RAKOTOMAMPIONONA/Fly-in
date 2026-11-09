@@ -1,0 +1,23 @@
+[project]
+name = "fly-in"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "ZouFitahiana", email = "fitahianaherizo10@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "dataclasses>=0.8",
+    "flake8>=7.5.0",
+    "mypy>=2.4.1",
+    "pydantic>=2.14.3",
+    "rich>=15.0.0",
+]
+
+[project.scripts]
+fly-in = "fly_in:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
