@@ -1,7 +1,9 @@
-from fly_in.models.drone import Drone
+from __future__ import annotations
 from dataclasses import dataclass, field
-
+from typing import TYPE_CHECKING
 from .zone import Zone
+if TYPE_CHECKING:
+    from .drone import Drone
 
 
 @dataclass

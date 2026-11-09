@@ -1,7 +1,10 @@
-
-from fly_in.models import Zone
+from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import TYPE_CHECKING, Optional
+if TYPE_CHECKING:
+    from .connection import Connection
+    from .zone import Zone
 
 
 class DroneStatus(Enum):
