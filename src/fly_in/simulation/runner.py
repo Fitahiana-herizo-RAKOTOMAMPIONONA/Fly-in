@@ -1,3 +1,4 @@
+from fly_in.visualisation.visualizer import GraphVisualizer
 from fly_in.parser.parser_map import MapData
 from pathlib import Path
 from fly_in.parser.parser_map import ParserMap
@@ -9,7 +10,7 @@ class Application:
     def run(self) -> None:
         parser: ParserMap = ParserMap()
 
-        map_file = Path("maps/easy/01_linear_path.txt")
+        map_file = Path("maps/hard/01_maze_nightmare.txt")
         map_data: MapData = parser.load_maps(map_file)
 
         graph = map_data.graph
@@ -19,7 +20,7 @@ class Application:
         print(f"Number of zones: {len(graph.zones)}")
 
         print(f"Start: {graph.start_zone.name}")
-        print(f"End: {graph.end_zone.name}")
+        print(f"End: {graph.end_zone.name}")    
 
         for name, connections in graph.adjacency.items():
             neighbors = [
@@ -28,3 +29,10 @@ class Application:
             ]
 
             print(f"{name}: {neighbors}")
+        
+        visualizer = GraphVisualizer(graph)
+
+        visualizer.draw(
+            save_path=Path("output/maze.png"),
+            show=True
+        )
