@@ -1,16 +1,20 @@
+"""Runner Application."""
+
 from fly_in.visualisation.visualizer import GraphVisualizer
 from fly_in.parser.parser_map import MapData
 from pathlib import Path
 from fly_in.parser.parser_map import ParserMap
 
-class Application:
-    def __init__(self) -> None:
-        pass
 
-    def run(self) -> None:
+class Application:
+    """Main class for applcation."""
+
+    def run(self, map_file: Path) -> None:
+        """Use to run the application."""
         parser: ParserMap = ParserMap()
 
-        map_file = Path("maps/hard/01_maze_nightmare.txt")
+        # map_file = Path("maps/easy/01_linear_path.txt")
+        print(map_file)
         map_data: MapData = parser.load_maps(map_file)
 
         graph = map_data.graph
@@ -18,9 +22,9 @@ class Application:
 
         print(f"Number of drones: {nb_drones}")
         print(f"Number of zones: {len(graph.zones)}")
-
-        print(f"Start: {graph.start_zone.name}")
-        print(f"End: {graph.end_zone.name}")    
+        if graph.start_zone is not None and graph.end_zone is not None:
+            print(f"Start: {graph.start_zone.name}")
+            print(f"End: {graph.end_zone.name}")
 
         for name, connections in graph.adjacency.items():
             neighbors = [
@@ -29,10 +33,7 @@ class Application:
             ]
 
             print(f"{name}: {neighbors}")
-        
+
         visualizer = GraphVisualizer(graph)
 
-        visualizer.draw(
-            save_path=Path("output/maze.png"),
-            show=True
-        )
+        visualizer.draw(save_path=Path("output/maze.png"), show=True)

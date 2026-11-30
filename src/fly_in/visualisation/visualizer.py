@@ -1,7 +1,8 @@
-
+"""Visualizer for the fly-in using matplotlib."""
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Optional
 
 import matplotlib.pyplot as plt
 from matplotlib.colors import is_color_like
@@ -25,9 +26,8 @@ class GraphVisualizer:
         """Initialize the visualizer with a graph."""
         self.graph = graph
 
-    def _get_zone_color(self, zone: Zone) -> str:
+    def _get_zone_color(self, zone: Zone) -> Optional[str]:
         """Get the display color of a zone."""
-
         if zone.color and is_color_like(zone.color):
             return zone.color
 
@@ -35,7 +35,6 @@ class GraphVisualizer:
 
     def _draw_connections(self, ax: plt.Axes) -> None:
         """Draw all graph connections."""
-
         for zone_name, connections in self.graph.adjacency.items():
 
             for connection in connections:
@@ -78,7 +77,6 @@ class GraphVisualizer:
 
     def _draw_zones(self, ax: plt.Axes) -> None:
         """Draw all zones with their attributes."""
-
         for zone in self.graph.zones.values():
 
             color = self._get_zone_color(zone)
@@ -130,7 +128,6 @@ class GraphVisualizer:
 
     def _draw_legend(self, ax: plt.Axes) -> None:
         """Display zone type legend."""
-
         elements = [
             Line2D(
                 [0], [0],
@@ -165,7 +162,6 @@ class GraphVisualizer:
             save_path: Optional output image path.
             show: Whether to display the visualization.
         """
-
         fig, ax = plt.subplots(figsize=(14, 9))
 
         fig.patch.set_facecolor("#0F172A")
