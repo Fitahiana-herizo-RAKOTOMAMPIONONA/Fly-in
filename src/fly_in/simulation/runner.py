@@ -33,5 +33,5 @@ class Application:
             print(f"{name}: {neighbors}")
 
         # visualizer = GraphVisualizer(graph)
-
+        pathfinding = pathfinding
         # visualizer.draw(save_path=Path("output/maze.png"), show=True)
