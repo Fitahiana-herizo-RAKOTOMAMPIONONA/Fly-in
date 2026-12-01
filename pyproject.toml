@@ -11,9 +11,9 @@ dependencies = [
     "dataclasses>=0.8",
     "flake8>=7.5.0",
     "flake8-docstrings>=1.7.0",
-    "matplotlib>=3.11.2",
     "mypy>=2.4.1",
     "pydantic>=2.14.3",
+    "pygame>=2.6.1",
     "rich>=15.0.0",
 ]
 

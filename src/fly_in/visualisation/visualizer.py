@@ -39,7 +39,6 @@ class GraphVisualizer:
 
             for connection in connections:
 
-                # Avoid drawing the same edge twice.
                 if zone_name != connection.zone_a.name:
                     continue
 
@@ -54,7 +53,6 @@ class GraphVisualizer:
                     zorder=1
                 )
 
-                # Display capacity only when different from default.
                 if connection.max_link_capacity > 1:
                     mid_x = (a.x + b.x) / 2
                     mid_y = (a.y + b.y) / 2
@@ -105,7 +103,6 @@ class GraphVisualizer:
                 zorder=4
             )
 
-            # Build zone information.
             label = zone.name
 
             if not zone.is_start and not zone.is_end:

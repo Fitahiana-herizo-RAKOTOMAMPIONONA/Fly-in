@@ -66,7 +66,8 @@ class ParserMap:
 
         return MapData(
             nb_drones=nb_drones,
-            graph=graph
+            graph=graph,
+            nb_connection=len(graph.adjacency)
         )
 
     def _parse_nb_drones(self, line: str) -> int:
@@ -215,7 +216,6 @@ class ParserMap:
 
         color = metadata.get("color")
 
-        # Start and end zones have unlimited capacity.
         if declaration in ("start_hub", "end_hub"):
             max_drones = 1
         else:

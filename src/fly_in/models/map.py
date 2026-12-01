@@ -10,3 +10,4 @@ class MapData:
 
     nb_drones: int
     graph: Graph
+    nb_connection: int

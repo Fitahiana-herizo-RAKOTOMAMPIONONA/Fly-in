@@ -27,7 +27,6 @@ def main() -> int:
     try:
         args: argparse.Namespace = get_arguments()
         app = Application()
-        print(args.map)
         app.run(args.map)
         return 0
     except Exception as e:
