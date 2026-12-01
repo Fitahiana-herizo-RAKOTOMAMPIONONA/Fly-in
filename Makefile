@@ -18,7 +18,7 @@ install:
 	$(UV) sync
 
 run:
-	$(PYTHON) $(MAIN)
+	$(PYTHON) $(MAIN) ${MAP}
 
 debug:
 	$(PYTHON) -m pdb -m fly_in.main "${MAP}"
