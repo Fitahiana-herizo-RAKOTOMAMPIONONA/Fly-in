@@ -32,6 +32,18 @@ class Connection:
         raise ValueError("Zone does not belong to this connection.")
 
     @property
+    def name(self) -> str:
+        """Return the connection identifier string."""
+        return f"{self.zone_a.name}-{self.zone_b.name}"
+
+    @property
+    def edge_key(self) -> tuple[str, str]:
+        """Return a canonical undirected key for this connection."""
+        a = self.zone_a.name
+        b = self.zone_b.name
+        return (a, b) if a <= b else (b, a)
+
+    @property
     def remaining_capacity(self) -> int:
         """Return available connection capacity."""
         return self.max_link_capacity - len(self.drones_in_transit)
