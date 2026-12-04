@@ -157,6 +157,7 @@ class PathFinding:
         )
 
     def view_path(self, path: Path):
+        """Use to view path in terminal."""
         print(" ========================================= ")
         for i in path.zones:
             print(f"  {i.name}   ==>    ", end="")

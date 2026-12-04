@@ -570,51 +570,51 @@ class GraphVisualizer:
 
         pygame.quit()
 
-    def draw(
-        self,
-        save_path: Path | None = None,
-        show: bool = True,
-    ) -> None:
-        """Render the graph in mandatory fullscreen mode."""
-        pygame.init()
+    # def draw(
+    #     self,
+    #     save_path: Path | None = None,
+    #     show: bool = True,
+    # ) -> None:
+    #     """Render the graph in mandatory fullscreen mode."""
+    #     pygame.init()
 
-        self.screen = pygame.display.set_mode(
-            (0, 0),
-            pygame.FULLSCREEN,
-        )
+    #     self.screen = pygame.display.set_mode(
+    #         (0, 0),
+    #         pygame.FULLSCREEN,
+    #     )
 
-        self.WIDTH, self.HEIGHT = self.screen.get_size()
+    #     self.WIDTH, self.HEIGHT = self.screen.get_size()
 
-        pygame.display.set_caption("FLY-IN | Drone Network")
+    #     pygame.display.set_caption("FLY-IN | Drone Network")
 
-        self.font = pygame.font.SysFont("Arial", 28, bold=True)
-        self.small_font = pygame.font.SysFont("Arial", 14)
+    #     self.font = pygame.font.SysFont("Arial", 28, bold=True)
+    #     self.small_font = pygame.font.SysFont("Arial", 14)
 
-        self._calculate_transform()
+    #     self._calculate_transform()
 
-        surface = pygame.Surface((self.WIDTH, self.HEIGHT))
-        self._render(surface)
+    #     surface = pygame.Surface((self.WIDTH, self.HEIGHT))
+    #     self._render(surface)
 
-        if save_path is not None:
-            save_path.parent.mkdir(parents=True, exist_ok=True)
-            pygame.image.save(surface, str(save_path))
+    #     if save_path is not None:
+    #         save_path.parent.mkdir(parents=True, exist_ok=True)
+    #         pygame.image.save(surface, str(save_path))
 
-        if show:
-            clock = pygame.time.Clock()
-            running = True
+    #     if show:
+    #         clock = pygame.time.Clock()
+    #         running = True
 
-            while running:
-                for event in pygame.event.get():
-                    if event.type == pygame.QUIT:
-                        running = False
+    #         while running:
+    #             for event in pygame.event.get():
+    #                 if event.type == pygame.QUIT:
+    #                     running = False
 
-                    elif event.type == pygame.KEYDOWN:
-                        if event.key == pygame.K_ESCAPE:
-                            running = False
+    #                 elif event.type == pygame.KEYDOWN:
+    #                     if event.key == pygame.K_ESCAPE:
+    #                         running = False
 
-                self.screen.blit(surface, (0, 0))
-                pygame.display.flip()
+    #             self.screen.blit(surface, (0, 0))
+    #             pygame.display.flip()
 
-                clock.tick(60)
+    #             clock.tick(60)
 
-        pygame.quit()
+    #     pygame.quit()
