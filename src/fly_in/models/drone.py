@@ -1,9 +1,11 @@
+"""Use to represent the drone and all dependency."""
+
 from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from .connection import Connection
+    # from .connection import Connection
     from .zone import Zone
 
 
