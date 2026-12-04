@@ -1,13 +1,12 @@
+"""Use to parse the Map."""
 
 from fly_in.models.map import MapData
-
 import re
-from dataclasses import dataclass
 from pathlib import Path
-
 from fly_in.models.graph import Graph
 from fly_in.models import Zone, ZoneType
 from fly_in.models import Connection
+
 
 class ParserMap:
     """Parse a Fly-in map file and build its graph."""
@@ -67,7 +66,8 @@ class ParserMap:
 
         return MapData(
             nb_drones=nb_drones,
-            graph=graph
+            graph=graph,
+            nb_connection=len(graph.adjacency)
         )
 
     def _parse_nb_drones(self, line: str) -> int:
@@ -88,7 +88,6 @@ class ParserMap:
 
     def _parse_line(self, line: str, graph: Graph) -> None:
         """Identify and parse a zone or connection declaration."""
-
         if ":" not in line:
             raise ValueError("Invalid declaration: missing ':'.")
 
@@ -117,7 +116,6 @@ class ParserMap:
         content: str
     ) -> tuple[str, dict[str, str]]:
         """Extract the main content and optional metadata."""
-
         if "[" not in content and "]" not in content:
             return content.strip(), {}
 
@@ -159,7 +157,6 @@ class ParserMap:
         field_name: str
     ) -> int:
         """Parse a strictly positive integer."""
-
         if not re.fullmatch(r"\d+", value):
             raise ValueError(
                 f"{field_name} must be a positive integer."
@@ -181,7 +178,6 @@ class ParserMap:
         graph: Graph
     ) -> None:
         """Parse and add a zone to the graph."""
-
         body, metadata = self._extract_metadata(content)
 
         match = re.fullmatch(
@@ -220,7 +216,6 @@ class ParserMap:
 
         color = metadata.get("color")
 
-        # Start and end zones have unlimited capacity.
         if declaration in ("start_hub", "end_hub"):
             max_drones = 1
         else:
@@ -248,7 +243,6 @@ class ParserMap:
         graph: Graph
     ) -> None:
         """Parse and add a bidirectional connection."""
-
         body, metadata = self._extract_metadata(content)
 
         match = re.fullmatch(

@@ -1,3 +1,4 @@
+"""Use to group the models."""
 from .connection import Connection
 from .drone import Drone, DroneStatus
 from .graph import Graph

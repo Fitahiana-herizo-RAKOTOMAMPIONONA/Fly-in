@@ -1,3 +1,4 @@
+"""Represent the graph."""
 from dataclasses import dataclass, field
 
 from .zone import Zone

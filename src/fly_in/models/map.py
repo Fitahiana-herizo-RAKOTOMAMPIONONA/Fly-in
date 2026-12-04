@@ -1,6 +1,8 @@
+"""Represent the map in general."""
 
 from dataclasses import dataclass
 from fly_in.models import Graph
+
 
 @dataclass
 class MapData:
@@ -8,3 +10,4 @@ class MapData:
 
     nb_drones: int
     graph: Graph
+    nb_connection: int
