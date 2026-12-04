@@ -1,9 +1,10 @@
 """Runner Application."""
 
-# from fly_in.visualisation.visualizer import GraphVisualizer
+from fly_in.visualisation.visualizer import GraphVisualizer
 from fly_in.parser.parser_map import MapData
 from pathlib import Path
 from fly_in.parser.parser_map import ParserMap
+from fly_in.pathfinding import PathFinding
 
 
 class Application:
@@ -32,6 +33,7 @@ class Application:
 
             print(f"{name}: {neighbors}")
 
-        # visualizer = GraphVisualizer(graph)
-        pathfinding = pathfinding
-        # visualizer.draw(save_path=Path("output/maze.png"), show=True)
+        visualizer = GraphVisualizer(graph)
+        pathfinding = PathFinding()
+        print(pathfinding.view_path(pathfinding.find_path_dijkstra(graph=graph)))
+        visualizer.draw(save_path=Path("output/maze.png"), show=True)
