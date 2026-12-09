@@ -1,39 +1,48 @@
 """Runner Application."""
 
-from fly_in.visualisation.visualizer import GraphVisualizer
-from fly_in.parser.parser_map import MapData
 from pathlib import Path
+
+from fly_in.models.map import MapData
 from fly_in.parser.parser_map import ParserMap
-from fly_in.pathfinding import PathFinding
+from fly_in.simulation.engine import SimulationEngine, SimulationResult
+from fly_in.visualisation.terminal import TerminalVisualizer
 
 
 class Application:
-    """Main class for applcation."""
+    """Main class for the Fly-in application."""
 
-    def run(self, map_file: Path) -> None:
-        """Use to run the application."""
-        parser: ParserMap = ParserMap()
+    def run(
+        self,
+        map_file: Path,
+        color: bool = False,
+        gui: bool = False,
+        stats: bool = False,
+    ) -> SimulationResult:
+        """Load the map, run the simulation, and display the output."""
+        parser = ParserMap()
         map_data: MapData = parser.load_maps(map_file)
 
-        graph = map_data.graph
-        nb_drones = map_data.nb_drones
+        engine = SimulationEngine(map_data)
+        result = engine.run()
 
-        print(f"Number of drones: {nb_drones}")
-        print(f"Number of zones: {len(graph.zones)}")
-        print(f"Number of Connection: {(map_data.nb_connection)}")
-        if graph.start_zone is not None and graph.end_zone is not None:
-            print(f"Start: {graph.start_zone.name}")
-            print(f"End: {graph.end_zone.name}")
+        if color:
+            TerminalVisualizer(map_data.graph).render(result)
+        else:
+            for record in result.turns:
+                line = record.format_line()
+                if line:
+                    print(line)
 
-        for name, connections in graph.adjacency.items():
-            neighbors = [
-                edge.get_other_zone(graph.get_zone(name)).name
-                for edge in connections
-            ]
+        if stats and not color:
+            print(
+                f"# Turns: {result.total_turns} | "
+                f"Moves: {result.total_moves} | "
+                f"Avg turns/drone: {result.average_turns_per_drone:.2f}"
+            )
 
-            print(f"{name}: {neighbors}")
+        if gui:
+            from fly_in.visualisation.visualizer import GraphVisualizer
 
-        visualizer = GraphVisualizer(graph)
-        pathfinding = PathFinding()
-        print(pathfinding.view_path(pathfinding.find_path_dijkstra(graph=graph)))
-        visualizer.draw(save_path=Path("output/maze.png"), show=True)
+            GraphVisualizer(map_data.graph).animate(result)
+
+        return result

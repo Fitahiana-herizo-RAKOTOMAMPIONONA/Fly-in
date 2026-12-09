@@ -64,10 +64,14 @@ class ParserMap:
         if graph.end_zone is None:
             raise ValueError("Missing end_hub.")
 
+        nb_connection = (
+            sum(len(edges) for edges in graph.adjacency.values()) // 2
+        )
+
         return MapData(
             nb_drones=nb_drones,
             graph=graph,
-            nb_connection=len(graph.adjacency)
+            nb_connection=nb_connection,
         )
 
     def _parse_nb_drones(self, line: str) -> int:
