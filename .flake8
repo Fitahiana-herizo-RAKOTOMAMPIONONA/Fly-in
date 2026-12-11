@@ -1,0 +1,12 @@
+[flake8]
+max-line-length = 79
+extend-select = D
+
+exclude =
+    .venv,
+    __pycache__,
+    .git,
+    .mypy_cache,
+    .ruff_cache,
+    build,
+    dist
