@@ -48,6 +48,10 @@ def main() -> int:
             stats=args.stats,
         )
         return 0
+    except KeyboardInterrupt:
+        from src.fly_in.utils import Console
+        Console.warn(": Interrupted By User")
+        return 1
     except Exception as error:
         from src.fly_in.utils import Console
         Console.err(f"Error: {error}")

@@ -5,6 +5,7 @@ from pathlib import Path
 from fly_in.models.map import MapData
 from fly_in.parser.parser_map import ParserMap
 from fly_in.simulation.engine import SimulationEngine, SimulationResult
+from fly_in.utils.log import Console
 from fly_in.visualisation.terminal import TerminalVisualizer
 
 
@@ -31,10 +32,9 @@ class Application:
             for record in result.turns:
                 line = record.format_line()
                 if line:
-                    print(line)
-
+                    Console.log(line)
         if stats and not color:
-            print(
+            Console.log(
                 f"# Turns: {result.total_turns} | "
                 f"Moves: {result.total_moves} | "
                 f"Avg turns/drone: {result.average_turns_per_drone:.2f}"
