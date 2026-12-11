@@ -22,7 +22,7 @@ install:
 	$(UV) sync
 
 run:
-	$(PYTHON) $(MAIN) $(MAP)
+	$(PYTHON) $(MAIN) $(MAP) --gui
 
 visual:
 	$(PYTHON) $(MAIN) --color $(MAP)
