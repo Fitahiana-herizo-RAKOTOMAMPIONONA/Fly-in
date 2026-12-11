@@ -85,13 +85,10 @@ class PathFinding:
         if start is None or end is None:
             raise ValueError("Start or end zone is not defined.")
 
-        # Priority queue:
-        # (total_cost, -priority_count, unique_id, zone_name)
         queue: list[tuple[int, int, int, str]] = []
 
         unique_id = count()
 
-        # Best known score for each zone
         distances: dict[str, tuple[int, int]] = {
             start.name: (
                 0,
@@ -99,7 +96,6 @@ class PathFinding:
             )
         }
 
-        # Previous zone for path reconstruction
         predecessors: dict[str, str] = {}
 
         heapq.heappush(
@@ -119,25 +115,21 @@ class PathFinding:
 
             current_priority = -negative_priority
 
-            # Ignore outdated heap entries
             if distances.get(current_name) != (
                 current_cost,
                 current_priority
             ):
                 continue
 
-            # Destination reached
             if current_name == end.name:
                 break
 
             current_zone = graph.get_zone(current_name)
 
-            # Explore adjacent connections
             for connection in graph.get_connections(current_name):
 
                 neighbor = connection.get_other_zone(current_zone)
 
-                # Ignore inaccessible zones
                 if not neighbor.zone_type.is_accessible:
                     continue
 
@@ -157,7 +149,6 @@ class PathFinding:
                 new_score = (new_cost, new_priority)
                 old_score = distances.get(neighbor.name)
 
-                # Lower cost first, then more priority zones
                 if old_score is None or (
                     new_cost < old_score[0]
                     or (
@@ -178,7 +169,6 @@ class PathFinding:
                         )
                     )
 
-        # No path found
         if end.name not in distances:
             return Path(
                 zones=[],
@@ -186,7 +176,6 @@ class PathFinding:
                 priority_count=0
             )
 
-        # Reconstruct path from end to start
         path_zones: list[Zone] = []
         current_name = end.name
 
@@ -231,7 +220,6 @@ class PathFinding:
         if start is None or end is None:
             raise ValueError("Start or end zone is not defined.")
 
-        # Priority queue: (turn, -priority_count, unique_id, zone_name)
         queue: list[tuple[int, int, int, str]] = []
         unique_id = count()
         start_priority = 1 if start.zone_type == ZoneType.PRIORITY else 0
@@ -266,7 +254,6 @@ class PathFinding:
 
             current_zone = graph.get_zone(current_name)
 
-            # Option 1: wait in place for one turn
             next_turn = turn + 1
             if reservations.can_enter_zone(current_zone, next_turn):
                 wait_state = (current_name, next_turn)
@@ -288,7 +275,6 @@ class PathFinding:
                         (next_turn, -priority, next(unique_id), current_name),
                     )
 
-            # Option 2: move to an adjacent accessible zone
             for connection in graph.get_connections(current_name):
                 neighbor = connection.get_other_zone(current_zone)
                 if not neighbor.zone_type.is_accessible:

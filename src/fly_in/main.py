@@ -49,7 +49,8 @@ def main() -> int:
         )
         return 0
     except Exception as error:
-        print(f"Error: {error}")
+        from src.fly_in.utils import Console
+        Console.err(f"Error: {error}")
         return 1
 
 
