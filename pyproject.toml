@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "ZouFitahiana", email = "fitahianaherizo10@gmail.com" }
+    { name = "hrakoto2", email = "hrakoto2@student.42antananarivo.mg" }
 ]
 requires-python = ">=3.13"
 dependencies = [
@@ -14,7 +14,6 @@ dependencies = [
     "mypy>=2.4.1",
     "pydantic>=2.14.3",
     "pygame>=2.6.1",
-    "rich>=15.0.0",
 ]
 
 [project.scripts]

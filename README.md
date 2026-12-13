@@ -1,6 +1,6 @@
 *This project has been created as part of the 42 curriculum by hrakoto2.*
 
-# Fly-in
+# Fly-in (version 1.6)
 
 ## Description
 
