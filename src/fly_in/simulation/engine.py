@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from fly_in.models.connection import Connection
 from fly_in.models.drone import Drone
@@ -32,12 +32,23 @@ class DroneMove:
 
 
 @dataclass(frozen=True)
+class DroneSnapshot:
+    """Represent a drone's visual state at the end of a turn."""
+
+    x: float
+    y: float
+    status: str
+    location: str
+
+
+@dataclass(frozen=True)
 class TurnRecord:
     """Represent all movements and drone states for one simulation turn."""
 
     turn: int
     moves: list[DroneMove]
     drone_positions: dict[int, tuple[float, float]]
+    drone_states: dict[int, DroneSnapshot] = field(default_factory=dict)
 
     def format_line(self) -> str:
         """Format all movements of this turn as a space-separated line."""
@@ -163,6 +174,7 @@ class SimulationEngine:
         for turn in range(1, total_turns + 1):
             moves: list[DroneMove] = []
             positions: dict[int, tuple[float, float]] = {}
+            states: dict[int, DroneSnapshot] = {}
 
             for drone in drones:
                 steps = plans[drone.id]
@@ -173,14 +185,28 @@ class SimulationEngine:
                         moves.append(move)
                         total_moves += 1
 
+                coords = self._get_drone_coords(drone)
                 if not drone.is_delivered:
-                    positions[drone.id] = self._get_drone_coords(drone)
+                    positions[drone.id] = coords
+
+                location = (
+                    drone.current_connection.name
+                    if drone.current_connection is not None
+                    else drone.current_zone.name
+                )
+                states[drone.id] = DroneSnapshot(
+                    x=coords[0],
+                    y=coords[1],
+                    status=drone.status.value,
+                    location=location,
+                )
 
             records.append(
                 TurnRecord(
                     turn=turn,
                     moves=moves,
                     drone_positions=positions,
+                    drone_states=states,
                 )
             )
 

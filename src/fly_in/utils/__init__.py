@@ -1,4 +1,4 @@
-"""Use to log level of message."""
+"""Use for utility module."""
 from .log import Console
 
 __all__ = [
