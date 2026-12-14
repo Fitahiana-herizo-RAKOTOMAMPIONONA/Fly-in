@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from fly_in.utils import Console
 from dataclasses import dataclass, field
 
 from fly_in.models.connection import Connection
