@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Optional
+from .color import DEFAULT_ZONE_COLOR, ZoneColor
+
 if TYPE_CHECKING:
     from .drone import Drone
 
@@ -30,6 +32,17 @@ class ZoneType(Enum):
         """Check whether the zone can be accessed."""
         return self != ZoneType.BLOCKED
 
+    @property
+    def default_color(self) -> str:
+        """Return the default hex color associated with this zone type."""
+        defaults = {
+            ZoneType.NORMAL: DEFAULT_ZONE_COLOR,
+            ZoneType.RESTRICTED: "#F97316",
+            ZoneType.PRIORITY: "#06B6D4",
+            ZoneType.BLOCKED: "#6B7280",
+        }
+        return defaults[self]
+
 
 @dataclass
 class Zone:
@@ -39,7 +52,7 @@ class Zone:
     x: int
     y: int
     zone_type: ZoneType = ZoneType.NORMAL
-    color: Optional[str] = None
+    color: Optional[ZoneColor] = None
     max_drones: int = 1
     is_start: bool = False
     is_end: bool = False

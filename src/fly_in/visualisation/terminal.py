@@ -2,55 +2,41 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+from fly_in.models.color import ZoneColor
 from fly_in.models.graph import Graph
-from fly_in.simulation.engine import DroneMove, SimulationResult
+
+if TYPE_CHECKING:
+    from fly_in.simulation.engine import DroneMove, SimulationResult
 
 
 class TerminalVisualizer:
-    """Format simulation turns with ANSI colors based on zone metadata."""
+    """Format simulation turns with ANSI colors based on Pydantic colors."""
 
     RESET = "\033[0m"
     BOLD = "\033[1m"
     DIM = "\033[2m"
-
-    COLOR_CODES: dict[str, str] = {
-        "black": "\033[30m",
-        "red": "\033[31m",
-        "green": "\033[32m",
-        "yellow": "\033[33m",
-        "blue": "\033[34m",
-        "magenta": "\033[35m",
-        "purple": "\033[35m",
-        "violet": "\033[35m",
-        "cyan": "\033[36m",
-        "white": "\033[37m",
-        "gray": "\033[90m",
-        "grey": "\033[90m",
-        "orange": "\033[33m",
-        "gold": "\033[93m",
-        "lime": "\033[92m",
-        "crimson": "\033[91m",
-        "darkred": "\033[31m",
-        "maroon": "\033[31m",
-        "brown": "\033[33m",
-        "rainbow": "\033[96m",
-    }
 
     def __init__(self, graph: Graph) -> None:
         """Initialize the terminal visualizer with the map graph."""
         self.graph = graph
 
     def _color_for_move(self, move: DroneMove) -> str:
-        """Select an ANSI color code for a drone movement."""
-        color_name: str | None = None
-        if move.target_zone is not None:
-            color_name = move.target_zone.color
-        elif move.connection is not None:
-            color_name = move.connection.zone_b.color
+        """Select an ANSI color escape sequence for a drone movement."""
+        zone = move.target_zone
+        if zone is None and move.connection is not None:
+            zone = move.connection.zone_b
 
-        if color_name is None:
+        if zone is None:
             return ""
-        return self.COLOR_CODES.get(color_name.lower(), "\033[36m")
+
+        zone_color = zone.color
+        if zone_color is None:
+            zone_color = ZoneColor.from_value(
+                None, default=zone.zone_type.default_color
+            )
+        return zone_color.ansi_fg
 
     def format_move(self, move: DroneMove) -> str:
         """Return a colored movement token for terminal display."""

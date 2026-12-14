@@ -4,15 +4,18 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pygame
 
 from fly_in.models import Graph, Zone, ZoneType
-from fly_in.simulation.engine import (
-    DroneSnapshot,
-    SimulationResult,
-    TurnRecord,
-)
+
+if TYPE_CHECKING:
+    from fly_in.simulation.engine import (
+        DroneSnapshot,
+        SimulationResult,
+        TurnRecord,
+    )
 
 
 class GraphVisualizer:
@@ -113,12 +116,9 @@ class GraphVisualizer:
 
     def _get_zone_color(self, zone: Zone) -> pygame.Color:
         """Get the display color of a zone."""
-        if zone.color:
-            try:
-                return pygame.Color(zone.color)
-            except ValueError:
-                pass
-        return pygame.Color(self.TYPE_COLORS[zone.zone_type])
+        if zone.color is not None:
+            return pygame.Color(*zone.color.rgb)
+        return pygame.Color(zone.zone_type.default_color)
 
     def _calculate_transform(self) -> None:
         """Center and scale the graph inside the canvas area."""
@@ -757,6 +757,8 @@ class GraphVisualizer:
         result: SimulationResult,
     ) -> list[tuple[TurnRecord | None, dict[int, DroneSnapshot]]]:
         """Build frame 0 (initial state) followed by each simulation turn."""
+        from fly_in.simulation.engine import DroneSnapshot
+
         start = self.graph.start_zone
         if start is None or not result.turns:
             return []

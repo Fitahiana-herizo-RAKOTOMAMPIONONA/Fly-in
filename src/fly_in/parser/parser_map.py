@@ -4,8 +4,7 @@ from fly_in.models.map import MapData
 import re
 from pathlib import Path
 from fly_in.models.graph import Graph
-from fly_in.models import Zone, ZoneType
-from fly_in.models import Connection
+from fly_in.models import Connection, Zone, ZoneColor, ZoneType
 
 
 class ParserMap:
@@ -218,7 +217,12 @@ class ParserMap:
                 f"Invalid zone type: {zone_type_value}"
             ) from None
 
-        color = metadata.get("color")
+        raw_color = metadata.get("color")
+        color = (
+            ZoneColor.from_value(raw_color, default=zone_type.default_color)
+            if raw_color is not None
+            else None
+        )
 
         if declaration in ("start_hub", "end_hub"):
             max_drones = 1
