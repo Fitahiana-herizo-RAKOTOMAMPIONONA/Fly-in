@@ -234,3 +234,54 @@ Soit $V$ le nombre de zones, $E$ le nombre de connexions, $D$ le nombre de drone
 
 * **« Comment as-tu évité les imports circulaires et respecté `mypy --strict` ? »**  
   En utilisant `from __future__ import annotations` et `if TYPE_CHECKING:` dans `models/zone.py`, `models/connection.py` et `models/drone.py`, et en typant explicitement chaque fonction, attribut et retour.
+
+
+
+
+
+```
+def _display_zone_states(self, drones: list[Drone]) -> None:
+    """Display current occupancy and capacity of every zone."""
+    Console.log("ZONE STATES:")
+
+    for zone in self.graph.zones.values():
+        occupied = sum(
+            1 for drone in drones
+            if not drone.is_delivered
+            and drone.current_connection is None
+            and drone.current_zone == zone
+        )
+
+        capacity = (
+            "inf"
+            if zone.capacity == float("inf")
+            else str(zone.capacity)
+        )
+
+        Console.log(
+            f"  {zone.name:<20}: {occupied}/{capacity}"
+        )
+
+
+def _display_link_states(self, drones: list[Drone]) -> None:
+    """Display current occupancy and capacity of every connection."""
+    Console.log("LINK STATES:")
+
+    # Avoid duplicate connections in the undirected graph.
+    connections = {
+        connection.edge_key: connection
+        for edges in self.graph.adjacency.values()
+        for connection in edges
+    }
+
+    for connection in connections.values():
+        occupied = sum(
+            1 for drone in drones
+            if drone.current_connection == connection
+        )
+
+        Console.log(
+            f"  {connection.name:<25}: "
+            f"{occupied}/{connection.max_link_capacity}"
+        )
+```
