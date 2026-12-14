@@ -28,3 +28,7 @@ dev = [
     "flake8-docstrings>=1.7.0",
     "pytest>=9.2.0",
 ]
+
+[tool.mypy]
+mypy_path = "src"
+explicit_package_bases = true

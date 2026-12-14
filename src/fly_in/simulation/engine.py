@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fly_in.utils import Console
 from dataclasses import dataclass, field
 
 from fly_in.models.connection import Connection
@@ -175,7 +176,9 @@ class SimulationEngine:
             moves: list[DroneMove] = []
             positions: dict[int, tuple[float, float]] = {}
             states: dict[int, DroneSnapshot] = {}
-
+            Console.warn(f"Turn : {turn}")
+            Console.debug(self.graph.zones)
+            Console.debug(self.graph.adjacency)
             for drone in drones:
                 steps = plans[drone.id]
                 if turn <= len(steps):

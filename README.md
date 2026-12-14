@@ -1,13 +1,13 @@
 *This project has been created as part of the 42 curriculum by hrakoto2.*
 
-# Fly-in (version 1.6)
+# Fly-in
 
 ## Description
 
 **Fly-in** is an object-oriented Python drone routing simulator. Given a text file describing a network of connected zones (`start_hub`, `end_hub`, `hub`) with movement costs and capacity limits, the program routes a fleet of drones from the start zone to the destination zone in the fewest possible discrete simulation turns without violating any zone or link occupancy constraints.
 
 Key features:
-- Strict, line-aware map parser (`ParserMap`) validating syntax, zone types (`normal`, `restricted`, `priority`, `blocked`), coordinates, and capacity metadata.
+- Strict, line-aware map parser (`ParserMap`) validating syntax, drone limits, zone types (`normal`, `restricted`, `priority`, `blocked`), coordinates, and capacity metadata.
 - Fully object-oriented graph and domain model (`Zone`, `Connection`, `Graph`, `Drone`, `MapData`, `Path`) with zero external graph libraries.
 - Multi-drone conflict-free scheduling using **Space-Time Dijkstra** (`PathFinding` + `ReservationTable`).
 - Turn-by-turn discrete simulator (`SimulationEngine`) producing standard subject-compliant output (`D<ID>-<zone>` and `D<ID>-<connection>`).
@@ -17,7 +17,7 @@ Key features:
 
 ### Requirements
 - Python `>= 3.10` (configured for Python 3.13 with `uv`)
-- Dependencies: `flake8`, `mypy`, `pytest`, `pygame` (optional for `--gui`)
+- Dependencies: `flake8`, `flake8-docstrings`, `mypy`, `pydantic`, `pygame`, `pytest`
 
 ### Installation
 ```bash
@@ -25,7 +25,7 @@ make install
 ```
 
 ### Execution
-Run the default simulation (`maps/easy/01_linear_path.txt`):
+Run the simulation with the Pygame graphical interface (`maps/easy/01_linear_path.txt` by default):
 ```bash
 make run
 ```
@@ -35,24 +35,80 @@ Run on a specific map:
 make run MAP=maps/medium/03_priority_puzzle.txt
 ```
 
+Run standard CLI output only (without `--gui`):
+```bash
+.venv/bin/python -m fly_in.main maps/easy/02_simple_fork.txt
+```
+
 Run with colored terminal output and summary metrics:
 ```bash
 make visual MAP=maps/medium/03_priority_puzzle.txt
 ```
 
-Run with the Pygame graphical animation (`SPACE` play/pause, `LEFT`/`RIGHT` step, `ESC` quit):
-```bash
-make gui MAP=maps/hard/01_maze_nightmare.txt
-```
-
-Run in debug mode (`pdb`), run tests, or run linters:
+Run in debug mode (`pdb`), run linters, or clean caches:
 ```bash
 make debug MAP=maps/easy/01_linear_path.txt
-make test
 make lint
-make lint-strict
 make clean
 ```
+
+### CLI Flags
+| Flag | Description |
+| --- | --- |
+| `map` | Optional positional path to the map file (defaults to `maps/easy/01_linear_path.txt`) |
+| `--color` | Display ANSI-colored terminal turns and summary metrics |
+| `--gui` | Open the interactive Pygame simulation viewer |
+| `--stats` | Print secondary simulation metrics after standard output |
+
+## Map Constraints & Error Handling
+
+Every input map is strictly validated by `ParserMap` before the simulation starts. Invalid maps stop cleanly with a descriptive error message including the offending line number (`Line <N>: <reason>`).
+
+### Map Limits & Rules
+- **Number of drones (`nb_drones`)**: Must be the first non-comment declaration, and must be an integer between `1` and `20000` (`1 <= nb_drones <= 20000`).
+- **Start and End hubs**: Exactly one `start_hub` and one `end_hub` are required. Their `max_drones` metadata (if provided) is ignored because both have unlimited capacity.
+- **Zone names**: Must be unique and cannot contain dashes (`-`) or spaces.
+- **Coordinates**: `x` and `y` must be valid integers.
+- **Zone types**: Must be one of `normal` (1 turn), `restricted` (2 turns, mandatory arrival after transit), `priority` (1 turn, preferred on ties), or `blocked` (inaccessible).
+- **Capacities**: `max_drones` (default `1`) and `max_link_capacity` (default `1`) must be strictly positive integers (`>= 1`).
+- **Connections**: Must link two distinct, previously declared zones (`zone1-zone2`). Duplicate connections (`a-b` and `b-a`) and self-loops (`a-a`) are forbidden.
+
+### Handled Map & Simulation Errors
+| Error Case | Raised Exception / Output |
+| --- | --- |
+| Missing or unreadable map file | `FileNotFoundError` / `OSError` handled gracefully (`Error: ...`, exit code `1`) |
+| Missing `nb_drones`, `nb_drones <= 0`, or `nb_drones > 20000` | `ValueError` (`Number of drones must be between 0 and 20.000` or invalid first declaration) |
+| Missing or duplicate `start_hub` / `end_hub` | `ValueError` (`Missing start_hub`, `Start zone already defined`, etc.) |
+| Dash (`-`) in zone name or duplicate zone name | `ValueError` with line number |
+| Non-integer coordinates or malformed zone/connection syntax | `ValueError` with line number |
+| Invalid metadata brackets (`[...]`), unknown key, duplicate key, or empty block | `ValueError` with line number |
+| Invalid `zone=` value or non-positive capacity (`<= 0`) | `ValueError` with line number |
+| Connection to an undeclared zone, self-loop (`a-a`), or duplicate edge (`a-b` / `b-a`) | `ValueError` with line number |
+| No valid path from `start_hub` to `end_hub` (disconnected or fully blocked) | `ValueError` (`No valid path from start_hub to end_hub.`) |
+| User interrupt (`Ctrl+C`) | Caught cleanly (`Interrupted By User`, exit code `1`) |
+
+## Visual Representation & Controls
+
+### 1. Colored Terminal Mode (`--color`)
+`TerminalVisualizer` reads each zone's `color=...` metadata and formats every movement token with matching ANSI colors, prefixed by turn number and followed by secondary metrics (total turns, total moves, average turns per drone).
+
+### 2. Pygame Graphical Mode (`--gui`)
+`GraphVisualizer` renders the 2D coordinate layout of all zones (distinct shapes for `start_hub`, `end_hub`, `blocked`, and standard hubs), displays zone types and capacities, avoids overlapping zone labels, and animates each drone (`D1`, `D2`, ...) with its own color badge.
+
+#### Interactive Controls (Buttons, Keyboard & Mouse)
+| Control | Action |
+| --- | --- |
+| `Reset (R)` button (click) or `R` key | Reset the simulation back to `Turn 0` and replay from the beginning |
+| `SPACE` | Play / Pause the animation |
+| `RIGHT` arrow | Step forward one turn |
+| `LEFT` arrow | Step backward one turn |
+| `L` key | Cycle zone label mode (`Smart` / `Full` / `Minimal`) |
+| `Mouse Wheel` | Zoom in / Zoom out on the map |
+| `Left-Click + Drag` | Pan / Move around the map |
+| `V` key | Reset camera zoom and pan to default view |
+| `Left-Click` on a drone badge (`D1`, `D2`, ...) | Highlight / unhighlight that drone and its current connection |
+| `Mouse Hover` over a zone | Show a detailed tooltip (name, type, coordinates, capacity, drones present) |
+| `ESC` or window close button | Quit the graphical viewer |
 
 ## Algorithm Choices & Implementation Strategy
 
@@ -87,11 +143,6 @@ Let $V$ be the number of zones, $E$ the number of connections, $D$ the number of
 | `hard/02_capacity_hell.txt` | 12 | 16 | $\le 35$ |
 | `hard/03_ultimate_challenge.txt` | 15 | 26 | $\le 45$ |
 
-## Visual Representation
-
-1. **Colored Terminal Mode (`--color`)**: `TerminalVisualizer` reads each zone's `color=...` metadata and formats every movement token with matching ANSI colors, prefixed by turn number and followed by secondary metrics (total turns, total moves, average turns per drone).
-2. **Pygame Graphical Mode (`--gui`)**: `GraphVisualizer` renders the 2D coordinate layout of all zones (distinct shapes for `start_hub`, `end_hub`, `blocked`, and standard hubs), displays zone types and capacities, and animates active drones (`D1`, `D2`, ...) turn by turn, including drones in transit along connections.
-
 ## Example Input & Output
 
 ### Input (`maps/easy/02_simple_fork.txt`)
@@ -111,7 +162,7 @@ connection: path_a-goal
 connection: path_b-goal
 ```
 
-### Output (`make run MAP=maps/easy/02_simple_fork.txt`)
+### Output (`.venv/bin/python -m fly_in.main maps/easy/02_simple_fork.txt`)
 ```text
 D1-junction D2-junction
 D1-path_a D2-path_b D3-junction D4-junction

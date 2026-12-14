@@ -19,7 +19,7 @@ class Console:
     }
 
     @staticmethod
-    def _log(level: str, message: str) -> None:
+    def _log(level: str, message: object) -> None:
         """Display a formatted log message."""
         timestamp = datetime.now().strftime("%H:%M:%S")
         color = Console.COLORS.get(level, Console.RESET)
@@ -31,26 +31,26 @@ class Console:
         )
 
     @staticmethod
-    def log(message: str) -> None:
+    def log(message: object) -> None:
         """Display an informational message."""
         Console._log("INFO", message)
 
     @staticmethod
-    def success(message: str) -> None:
+    def success(message: object) -> None:
         """Display a success message."""
         Console._log("SUCCESS", message)
 
     @staticmethod
-    def warn(message: str) -> None:
+    def warn(message: object) -> None:
         """Display a warning message."""
         Console._log("WARNING", message)
 
     @staticmethod
-    def err(message: str) -> None:
+    def err(message: object) -> None:
         """Display an error message."""
         Console._log("ERROR", message)
 
     @staticmethod
-    def debug(message: str) -> None:
+    def debug(message: object) -> None:
         """Display a debug message."""
         Console._log("DEBUG", message)

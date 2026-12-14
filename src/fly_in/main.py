@@ -53,11 +53,11 @@ class Main:
             )
             return 0
         except KeyboardInterrupt:
-            from src.fly_in.utils import Console
+            from fly_in.utils import Console
             Console.warn(": Interrupted By User")
             return 1
         except Exception as error:
-            from src.fly_in.utils import Console
+            from fly_in.utils import Console
             Console.err(f"Error: {error}")
             return 1
 
