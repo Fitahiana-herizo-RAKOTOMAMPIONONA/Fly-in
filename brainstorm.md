@@ -267,14 +267,7 @@ def _display_link_states(self, drones: list[Drone]) -> None:
     """Display current occupancy and capacity of every connection."""
     Console.log("LINK STATES:")
 
-    # Avoid duplicate connections in the undirected graph.
-    connections = {
-        connection.edge_key: connection
-        for edges in self.graph.adjacency.values()
-        for connection in edges
-    }
-
-    for connection in connections.values():
+    for connection in self.graph.connections:
         occupied = sum(
             1 for drone in drones
             if drone.current_connection == connection

@@ -10,7 +10,7 @@ class Graph:
     """Represent an undirected graph of zones."""
 
     zones: dict[str, Zone] = field(default_factory=dict)
-
+    connections: list[Connection] = field(default_factory=list)
     adjacency: dict[str, list[Connection]] = field(
         default_factory=dict
     )
@@ -52,6 +52,7 @@ class Graph:
 
         self.adjacency[a].append(connection)
         self.adjacency[b].append(connection)
+        self.connections.append(connection)
 
     def get_zone(self, name: str) -> Zone:
         """Retrieve a zone by name."""
