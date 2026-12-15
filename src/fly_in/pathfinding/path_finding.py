@@ -344,11 +344,3 @@ class PathFinding:
 
         planned_steps.reverse()
         return planned_steps
-
-    def view_path(self, path: Path) -> None:
-        """Print a path summary in the terminal."""
-        print(" ========================================= ")
-
-        for zone in path.zones:
-            print(f"  {zone.name}   ==>    ", end="")
-        print(" ========================================= ")

@@ -217,6 +217,15 @@ class ParserMap:
                 f"Invalid zone type: {zone_type_value}"
             ) from None
 
+        if declaration == "start_hub" and not zone_type.is_accessible:
+            raise ValueError("Start hub cannot be blocked.")
+
+        for existing_zone in graph.zones.values():
+            if existing_zone.x == x and existing_zone.y == y:
+                raise ValueError(
+                    f"Zone position ({x}, {y}) is already occupied "
+                    f"by zone '{existing_zone.name}'."
+                )
         raw_color = metadata.get("color")
         color = (
             ZoneColor.from_value(raw_color, default=zone_type.default_color)
