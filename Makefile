@@ -18,8 +18,8 @@ help:
 install:
 	$(UV) sync
 
-run:
-	$(PYTHON) $(MAIN) --gui $(MAP) 
+run: install
+	$(PYTHON) $(MAIN) --gui $(MAP)
 
 visual:
 	$(PYTHON) $(MAIN) --color $(MAP)
