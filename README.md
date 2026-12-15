@@ -65,7 +65,7 @@ make clean
 Every input map is strictly validated by `ParserMap` before the simulation starts. Invalid maps stop cleanly with a descriptive error message including the offending line number (`Line <N>: <reason>`).
 
 ### Map Limits & Rules
-- **Number of drones (`nb_drones`)**: Must be the first non-comment declaration, and must be an integer between `1` and `20000` (`1 <= nb_drones <= 20000`).
+- **Number of drones (`nb_drones`)**: Must be the first non-comment declaration, and must be an integer between `1` and `400` (`1 <= nb_drones <= 400`).
 - **Start and End hubs**: Exactly one `start_hub` and one `end_hub` are required. Their `max_drones` metadata (if provided) is ignored because both have unlimited capacity.
 - **Zone names**: Must be unique and cannot contain dashes (`-`) or spaces.
 - **Coordinates**: `x` and `y` must be valid integers.
@@ -77,7 +77,7 @@ Every input map is strictly validated by `ParserMap` before the simulation start
 | Error Case | Raised Exception / Output |
 | --- | --- |
 | Missing or unreadable map file | `FileNotFoundError` / `OSError` handled gracefully (`Error: ...`, exit code `1`) |
-| Missing `nb_drones`, `nb_drones <= 0`, or `nb_drones > 20000` | `ValueError` (`Number of drones must be between 0 and 20.000` or invalid first declaration) |
+| Missing `nb_drones`, `nb_drones <= 0`, or `nb_drones > 400` | `ValueError` (`Number of drones must be between 1 and 400` or invalid first declaration) |
 | Missing or duplicate `start_hub` / `end_hub` | `ValueError` (`Missing start_hub`, `Start zone already defined`, etc.) |
 | Dash (`-`) in zone name or duplicate zone name | `ValueError` with line number |
 | Non-integer coordinates or malformed zone/connection syntax | `ValueError` with line number |

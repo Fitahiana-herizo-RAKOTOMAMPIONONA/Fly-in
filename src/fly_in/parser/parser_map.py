@@ -84,8 +84,8 @@ class ParserMap:
 
         nb_drones = int(match.group(1))
 
-        if nb_drones <= 0 or nb_drones > 20000:
-            raise ValueError("Number of drones must be between 0 and 20.000")
+        if nb_drones <= 0 or nb_drones > 400:
+            raise ValueError("Number of drones must be between 1 and 400")
 
         return nb_drones
 
